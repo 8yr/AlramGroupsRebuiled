@@ -1,0 +1,9 @@
+Package: com.mba.alarmgroups
+Name: AlramGroupsRebuiled
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Rebuilt AlarmGroups for modern iOS (rootless) - group and generate alarms in the Clock app
+Maintainer: mba
+Author: mba
+Section: Tweaks
+Depends: firmware (>= 15.0), mobilesubstrate | ellekit
