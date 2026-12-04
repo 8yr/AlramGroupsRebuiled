@@ -491,16 +491,20 @@ static NSArray *AGAllAlarms(id mgr, id vc) {
     g.enabled = enabled;
     [[self mgr] save];
     id alarmManager = [self.alarmVC valueForKey:@"alarmManager"];
+    id dataSource = [self.alarmVC valueForKey:@"dataSource"];
     for (MTAlarm *al in AGAllAlarms(alarmManager, self.alarmVC)) {
         if (![g.alarmIDs containsObject:[al alarmIDString]]) continue;
         @try {
+            if ([al isEnabled] == enabled) continue;
             id m = ((id (*)(id, SEL))objc_msgSend)(al, @selector(mutableCopy));
             ((void (*)(id, SEL, BOOL))objc_msgSend)(m, @selector(setEnabled:), enabled);
-            if ([alarmManager respondsToSelector:@selector(updateAlarm:)])
+            if ([dataSource respondsToSelector:@selector(updateAlarm:reload:)])
+                ((id (*)(id, SEL, id, BOOL))objc_msgSend)(dataSource, @selector(updateAlarm:reload:), m, YES);
+            else if ([alarmManager respondsToSelector:@selector(updateAlarm:)])
                 ((id (*)(id, SEL, id))objc_msgSend)(alarmManager, @selector(updateAlarm:), m);
         } @catch (__unused NSException *e) {}
     }
-    @try { [[self.alarmVC valueForKey:@"dataSource"] performSelector:@selector(reloadAlarms)]; } @catch (__unused NSException *e) {}
+    @try { [dataSource performSelector:@selector(reloadAlarms)]; } @catch (__unused NSException *e) {}
     if ([self.alarmVC respondsToSelector:@selector(tableView)]) [[(UITableViewController *)self.alarmVC tableView] reloadData];
 }
 
